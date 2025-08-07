@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Educational Chatbot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+
+    #chatbox {
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 15px;
+      width: 100%;
+      max-width: 600px;
+      height: 400px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    .bot {
+      color: #000;
+      margin: 10px 0;
+    }
+
+    .user {
+      color: #0077cc;
+      text-align: right;
+      margin: 10px 0;
+    }
+
+    .important {
+      font-weight: bold;
+      color: #d9534f;
+    }
+
+    input[type="text"] {
+      width: 70%;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Educational Chatbot</h2>
+  <div id="chatbox"></div>
+  <input type="text" id="userInput" placeholder="Type your answer...">
+  <button onclick="handleUserInput()">Send</button>
+
+  <script>
+    const questions = [
+      { question: "What is 5 + 3?", answer: "8", important: true },
+      { question: "What is the capital of France?", answer: "paris", important: true },
+      { question: "What planet do we live on?", answer: "earth", important: false },
+      { question: "What is H2O commonly known as?", answer: "water", important: false }
+    ];
+
+    let step = 0;
+
+    const chatbox = document.getElementById('chatbox');
+    const userInput = document.getElementById('userInput');
+
+    function addMessage(text, sender, important = false) {
+      const msg = document.createElement('div');
+      msg.className = sender + (important ? ' important' : '');
+      msg.textContent = text;
+      chatbox.appendChild(msg);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    function handleUserInput() {
+      const input = userInput.value.trim();
+      if (!input) return;
+
+      addMessage(input, 'user');
+      userInput.value = '';
+
+      setTimeout(() => respond(input.toLowerCase()), 500);
+    }
+
+    function respond(input) {
+      if (step >= questions.length) {
+        addMessage("🎉 You've completed the quiz!", 'bot');
+        return;
+      }
+
+      const current = questions[step];
+
+      if (input === current.answer.toLowerCase()) {
+        addMessage("✅ Correct!", 'bot');
+        step++;
+        if (step < questions.length) {
+          const next = questions[step];
+          addMessage((next.important ? "⭐ IMPORTANT: " : "") + next.question, 'bot', next.important);
+        } else {
+          addMessage("🎉 All done! You answered all the questions.", 'bot');
+        }
+      } else {
+        addMessage("❌ Not quite. Try again: " + current.question, 'bot', current.important);
+      }
+    }
+
+    // Start the conversation
+    window.onload = () => {
+      const first = questions[0];
+      addMessage((first.important ? "⭐ IMPORTANT: " : "") + first.question, 'bot', first.important);
+    };
+  </script>
+
+</body>
+</html>
